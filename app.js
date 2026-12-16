@@ -42,7 +42,7 @@
     fact(facts, "課程日期", "1/25（一）– 1/30（六），共六天");
     fact(facts, "上課時間", cfg.time);
     fact(facts, "上課地點", cfg.place);
-    if (cfg.capacity) fact(facts, "名額", full ? "已額滿，可登記候補" : "限 " + cfg.capacity + " 位，剩 " + cfg.remaining + " 位");
+    if (full) fact(facts, "名額", "已額滿，可登記候補");
     put($("facts"), facts);
 
     $("apply-lead").textContent = !cfg.open ? "目前未開放報名，開放時間請留意官方 LINE。"

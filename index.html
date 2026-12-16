@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>零代偶像 GEN:0 偶像單曲出道計畫｜MIXCIN</title>
+  <meta name="description" content="六天完整打造你的第一首出道單曲。歌唱、舞蹈、錄音、MV 拍攝到單曲正式發行，2027/1/25 至 1/30，寒假限定、名額限量。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="零代偶像 GEN:0 偶像單曲出道計畫">
+  <meta property="og:description" content="六天完整打造你的第一首出道單曲。2027/1/25 至 1/30，寒假限定。">
+  <meta property="og:image" content="https://michael0931107.github.io/gen0-signup/assets/og.jpg">
+  <meta name="theme-color" content="#fbfa05">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fbfa05' d='M0 0h32v32H0z'/%3E%3Cpath fill='%236b14a8' d='M4 9l7 6 5-9 5 9 7-6-3 16H7z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-copy">
+    <p class="brand"><b>MIXCIN</b> Dance Academy</p>
+    <h1><img src="assets/logo.png" width="763" height="405" alt="零代偶像 GEN:0，我的第一個偶像身份"></h1>
+    <p class="promise">六天完整打造<br>你的第一首出道單曲</p>
+    <p class="when"><strong>1/25（一）– 1/30（六）</strong><span>寒假限定，名額限量</span></p>
+    <a class="slab-btn" href="#apply"><span>立即加入徵選</span></a>
+  </div>
+  <div class="hero-stage">
+    <div class="stage-frame">
+      <video id="stage" src="assets/stage.mp4" poster="assets/stage.jpg" muted loop playsinline preload="metadata" aria-label="大型舞台實戰表演片段"></video>
+      <button id="sound" type="button" aria-pressed="false">開啟聲音</button>
+    </div>
+    <p class="ribbon"><span>大型舞台・實戰表演</span></p>
+  </div>
+</header>
+
+<main>
+  <section class="journey" aria-labelledby="journey-h">
+    <div class="wrap">
+      <h2 id="journey-h">從進練習室，到歌曲上架</h2>
+      <p class="lead">從單曲首發到徵選舞台，完整模擬藝人出道。</p>
+      <ol class="tracks">
+        <li><h3>歌唱訓練</h3><p>練好屬於你的段落</p></li>
+        <li><h3>舞蹈編排</h3><p>排練團體舞蹈與走位</p></li>
+        <li><h3>單曲錄製</h3><p>錄下你的聲音</p></li>
+        <li><h3>MV 拍攝</h3><p>站到鏡頭前演出</p></li>
+        <li class="release"><h3>單曲發行</h3><p>團體單曲正式上架，各大音樂平台都搜得到</p>
+          <ul class="platforms"><li>YouTube Music</li><li>Spotify</li><li>Apple Music</li></ul></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="price" aria-labelledby="price-h">
+    <div class="wrap">
+      <h2 id="price-h">報名費用</h2>
+      <div class="tickets" id="tickets"></div>
+      <dl class="facts" id="facts"></dl>
+    </div>
+  </section>
+
+  <section class="apply" id="apply" aria-labelledby="apply-h">
+    <div class="wrap narrow">
+      <h2 id="apply-h">加入徵選</h2>
+      <p class="lead" id="apply-lead"></p>
+
+      <form id="form" novalidate>
+        <fieldset>
+          <legend>學員資料</legend>
+          <div class="grid">
+            <label class="f"><span>姓名</span><input name="name" autocomplete="name" maxlength="40" required></label>
+            <label class="f"><span>藝名 <i>選填</i></span><input name="stageName" maxlength="40"></label>
+            <label class="f"><span>生日</span><input name="birthday" type="date" min="1930-01-01" max="2023-12-31" required></label>
+            <label class="f"><span>手機</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="0912345678" required></label>
+            <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required><small>報名結果會寄到這裡</small></label>
+            <label class="f"><span>LINE ID</span><input name="lineId" maxlength="60" required></label>
+            <label class="f"><span>Instagram <i>選填</i></span><input name="instagram" maxlength="60"></label>
+            <label class="f"><span>從哪裡得知 <i>選填</i></span>
+              <select name="source"><option value="">請選擇</option><option>Instagram</option><option>Facebook</option><option>Threads</option><option>TikTok</option><option>YouTube</option><option>MIXCIN 官方 LINE</option><option>老師或朋友介紹</option><option>其他</option></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="guardian" hidden>
+          <legend>家長資料</legend>
+          <p class="note">開課時未滿 18 歲，需要留下家長聯絡方式。</p>
+          <div class="grid">
+            <label class="f"><span>家長姓名</span><input name="guardianName" maxlength="40"></label>
+            <label class="f"><span>與學員關係</span><select name="guardianRelation"><option value="">請選擇</option><option>母親</option><option>父親</option><option>其他監護人</option></select></label>
+            <label class="f"><span>家長手機</span><input name="guardianPhone" type="tel" inputmode="numeric" placeholder="0912345678"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>你的經驗</legend>
+          <p class="note">沒有經驗也可以報名，這裡只是讓老師先認識你。</p>
+          <div class="grid">
+            <label class="f"><span>舞蹈</span><select name="dance"><option>沒有經驗</option><option>1 年以下</option><option>1–3 年</option><option>3 年以上</option></select></label>
+            <label class="f"><span>歌唱</span><select name="vocal"><option>沒有經驗</option><option>1 年以下</option><option>1–3 年</option><option>3 年以上</option></select></label>
+            <label class="f wide"><span>想對我們說的話 <i>選填</i></span><textarea name="message" rows="3" maxlength="500"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="payment">
+          <legend>繳費</legend>
+          <p class="total"><span id="plan"></span><strong id="total"></strong></p>
+          <div id="bank"></div>
+        </fieldset>
+
+        <div id="terms"></div>
+        <div class="trap" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="agree"><input type="checkbox" name="agree" required>
+          <span id="agree-text"></span></label>
+
+        <p class="error" id="error" role="alert" hidden></p>
+        <button class="slab-btn submit" id="submit" type="submit"><span>送出報名</span></button>
+      </form>
+
+      <div class="done" id="done" tabindex="-1" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>MIXCIN</b> Dance Academy</p>
+    <p><a id="line" href="https://line.me/R/ti/p/@236umdje" target="_blank" rel="noopener">官方 LINE</a>
+      <a href="https://www.instagram.com/mixcin_official/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.mixcin.group" target="_blank" rel="noopener">官方網站</a></p>
+  </div>
+</footer>
+
+<div class="bar" id="bar" hidden><p id="bar-price"></p><a href="#apply">立即加入徵選</a></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

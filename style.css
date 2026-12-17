@@ -61,6 +61,7 @@ h2 { font: 900 clamp(1.8rem, 5.4vw, 3rem)/1.25 var(--sans); transform: skewX(-8d
 .tracks p { grid-column: 2; }
 .tracks .release { margin-top: 28px; border: 0; padding: 24px 20px; background: var(--yellow); color: #000; }
 .tracks .release::before { color: var(--purple); }
+.global { display: block; width: max-content; margin: 2px 0 8px 4px; padding: 2px 18px; background: var(--purple); color: #fff; font-weight: 900; font-size: 1.25rem; transform: skewX(var(--slant)); }
 .platforms { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .platforms li { padding: 4px 14px; border-radius: 99px; background: #000; color: #fff; font-weight: 700; font-size: .9375rem; }
 @media (min-width: 760px) {

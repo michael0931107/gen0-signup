@@ -29,7 +29,7 @@ var SCHEDULE = [
   }
 ];
 
-/** 產生一組的課程表：桌面用表格，手機用逐日清單（CSS 決定顯示哪一種） */
+/** 產生一組的課程表：每天一張卡片 */
 function buildSchedule(group) {
   var el = function (tag, text, cls) {
     var n = document.createElement(tag);
@@ -37,64 +37,28 @@ function buildSchedule(group) {
     if (cls) n.className = cls;
     return n;
   };
-  var wrap = el("div", null, "sched-group");
-
-  var table = el("table", null, "sched-table");
-  table.append(el("caption", group.name + "課程表"));
-  var head = el("tr");
-  head.append(el("th", "時間"));
+  var list = el("ol", null, "sched-cards");
+  list.setAttribute("aria-label", group.name + "課程表");
   SCHEDULE_DAYS.forEach(function (d, i) {
-    var th = el("th");
-    th.scope = "col";
-    th.append(el("b", "Day " + (i + 1)), el("span", d));
-    head.append(th);
-  });
-  var thead = el("thead");
-  thead.append(head);
-  var tbody = el("tbody");
-  group.rows.forEach(function (r, ri) {
-    var tr = el("tr", null, r.rest ? "rest" : "");
-    var t = el("th", r.time);
-    t.scope = "row";
-    tr.append(t);
-    if (r.rest) {
-      var td = el("td", "休息");
-      td.colSpan = 4;
-      tr.append(td);
+    var finale = i >= 4 ? SCHEDULE_FINALE[i - 4] : null;
+    var card = el("li", null, "day" + (finale ? " finale f" + (i - 3) : ""));
+    var head = el("div", null, "day-head");
+    head.append(el("b", "DAY " + (i + 1)), el("span", d));
+    card.append(head);
+    var body = el("div", null, "day-body");
+    if (finale) {
+      body.append(el("strong", finale.title));
+      if (finale.time) body.append(el("span", finale.time, "time"));
     } else {
-      r.cells.forEach(function (c) { tr.append(el("td", c)); });
-    }
-    if (ri === 0) {
-      SCHEDULE_FINALE.forEach(function (f) {
-        var cell = el("td", null, "finale");
-        cell.rowSpan = group.rows.length;
-        cell.append(el("b", f.title));
-        if (f.time) cell.append(el("span", f.time));
-        tr.append(cell);
-      });
-    }
-    tbody.append(tr);
-  });
-  table.append(thead, tbody);
-  wrap.append(table);
-
-  var list = el("ol", null, "sched-days");
-  SCHEDULE_DAYS.forEach(function (d, i) {
-    var li = el("li");
-    li.append(el("h4", "Day " + (i + 1) + "　" + d));
-    var dl = el("dl");
-    if (i < 4) {
       group.rows.forEach(function (r) {
-        if (r.rest) return;
-        dl.append(el("dt", r.time), el("dd", r.cells[i]));
+        if (r.rest) { body.append(el("i", "休息", "rest")); return; }
+        var s = el("p", null, "session");
+        s.append(el("span", r.time, "time"), el("strong", r.cells[i]));
+        body.append(s);
       });
-    } else {
-      var f = SCHEDULE_FINALE[i - 4];
-      dl.append(el("dt", f.time), el("dd", f.title));
     }
-    li.append(dl);
-    list.append(li);
+    card.append(body);
+    list.append(card);
   });
-  wrap.append(list);
-  return wrap;
+  return list;
 }

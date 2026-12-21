@@ -84,7 +84,7 @@ h2 { font: 900 clamp(1.8rem, 5.4vw, 3rem)/1.25 var(--sans); transform: skewX(-8d
 .sched-table thead b { display: block; font-size: 1.0625rem; font-weight: 900; }
 .sched-table thead span { font-size: .8125rem; color: var(--yellow); }
 .sched-table tbody th { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9375rem; white-space: nowrap; }
-.sched-table tbody td { font-weight: 700; word-break: keep-all; }
+.sched-table tbody td { font-weight: 700; }
 .sched-table tr.rest th, .sched-table tr.rest td { padding: 4px 8px; background: #fbf8d2; color: var(--muted); font-size: .8125rem; font-weight: 500; }
 .sched-table td.finale { background: var(--yellow); }
 .sched-table td.finale b { display: block; font-size: 1.5rem; font-weight: 900; color: var(--purple); }

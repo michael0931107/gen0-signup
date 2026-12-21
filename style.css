@@ -71,6 +71,34 @@ h2 { font: 900 clamp(1.8rem, 5.4vw, 3rem)/1.25 var(--sans); transform: skewX(-8d
   .platforms { grid-column: 3; }
 }
 
+/* 課程表 */
+.schedule { padding: 80px 0 0; }
+.sched-tabs { display: flex; gap: 12px; margin: 28px 0 20px 8px; }
+.sched-tabs button { border: 3px solid var(--purple); background: #fff; color: var(--purple); padding: 8px 24px; transform: skewX(var(--slant)); font: 900 1.0625rem/1.4 var(--sans); cursor: pointer; }
+.sched-tabs button[aria-pressed=true] { background: var(--purple); color: #fff; }
+.sched-table { display: none; width: 100%; border-collapse: collapse; background: #fff; border: 4px solid var(--purple); table-layout: fixed; }
+.sched-table caption { position: absolute; left: -9999px; }
+.sched-table th, .sched-table td { border: 1px solid #d8c7e6; padding: 12px 8px; text-align: center; vertical-align: middle; line-height: 1.45; }
+.sched-table thead th { background: var(--purple); color: #fff; border-color: var(--purple); }
+.sched-table thead th:first-child { width: 8.5em; }
+.sched-table thead b { display: block; font-size: 1.0625rem; font-weight: 900; }
+.sched-table thead span { font-size: .8125rem; color: var(--yellow); }
+.sched-table tbody th { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9375rem; white-space: nowrap; }
+.sched-table tbody td { font-weight: 700; word-break: keep-all; }
+.sched-table tr.rest th, .sched-table tr.rest td { padding: 4px 8px; background: #fbf8d2; color: var(--muted); font-size: .8125rem; font-weight: 500; }
+.sched-table td.finale { background: var(--yellow); }
+.sched-table td.finale b { display: block; font-size: 1.5rem; font-weight: 900; color: var(--purple); }
+.sched-table td.finale span { font-size: .875rem; font-weight: 700; }
+.sched-days { display: grid; gap: 12px; }
+.sched-days li { background: #fff; border-left: 6px solid var(--purple); padding: 14px 18px; }
+.sched-days li:nth-child(n+5) { background: #fff; border-left-color: var(--deep); }
+.sched-days h4 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 900; color: var(--purple); }
+.sched-days dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+.sched-days dt { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9375rem; }
+.sched-days dd { margin: 0; font-weight: 700; }
+.sched-dl { display: inline-block; margin-top: 20px; font-weight: 700; color: var(--purple); }
+@media (min-width: 860px) { .sched-table { display: table; } .sched-days { display: none; } }
+
 /* 費用 */
 .price { padding: 80px 0; }
 .tickets { display: grid; gap: 16px; margin: 32px 12px 0; }

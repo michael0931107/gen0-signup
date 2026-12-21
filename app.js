@@ -196,6 +196,15 @@
     $("bar").hidden = true;
   }
 
+  /* ---------- 課程表 ---------- */
+  var tabs = document.querySelectorAll(".sched-tabs button");
+  function showGroup(i) {
+    put($("sched"), [buildSchedule(SCHEDULE[i])]);
+    tabs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.group === String(i))); });
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { showGroup(Number(b.dataset.group)); }); });
+  showGroup(0);
+
   /* ---------- 影片與底部列 ---------- */
   var video = $("stage"), sound = $("sound"), finished = false;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) video.controls = true;

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -49,6 +49,19 @@
         <li class="release"><h3>單曲發行</h3><p><strong class="global">全球上架</strong>團體單曲在各大音樂平台都搜得到</p>
           <ul class="platforms"><li>YouTube Music</li><li>Spotify</li><li>Apple Music</li><li>KKBOX</li><li>LINE MUSIC</li><li>QQ音樂</li><li>酷狗音樂</li><li>酷我音樂</li><li>TIDAL</li><li>Deezer</li><li>Amazon Music</li></ul></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="schedule" id="schedule" aria-labelledby="schedule-h">
+    <div class="wrap">
+      <h2 id="schedule-h">課程表</h2>
+      <p class="lead">Day 1–4 每天 13:00–18:00，Day 5 進錄音室，Day 6 拍攝 MV。</p>
+      <div class="sched-tabs" role="group" aria-label="選擇組別">
+        <button type="button" data-group="0" aria-pressed="true">唱跳組</button>
+        <button type="button" data-group="1" aria-pressed="false">饒舌組</button>
+      </div>
+      <div id="sched"></div>
+      <a class="sched-dl" href="assets/schedule.png" download="零代偶像GEN0_課程表.png">下載課程表圖片</a>
     </div>
   </section>
 
@@ -133,6 +146,7 @@
 <div class="bar" id="bar" hidden><p id="bar-price"></p><a href="#apply">立即加入計畫</a></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=2"></script>
+<script src="schedule.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -75,6 +75,7 @@
     $("hero-orig").textContent = cfg.isEarlyBird ? money(cfg.originalPrice) : "";
     $("hero-note").textContent = cfg.isEarlyBird && cfg.earlyBirdEnd ? endText().replace(" 前報名適用", "（" + weekday(cfg.earlyBirdEnd) + "）前報名適用") + "，" + endText2() : "";
     if (cfg.place) $("hero-place").textContent = cfg.place;
+    if (cfg.capacity) $("hero-cap").textContent = full ? "已額滿，可登記候補" : "寒假限定，限額 " + cfg.capacity + " 位";
     form.hidden = !cfg.open;
     $("payment").hidden = full;
     $("plan").textContent = cfg.plan;

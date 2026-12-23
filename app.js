@@ -74,7 +74,15 @@
     $("hero-price").textContent = money(cfg.price);
     $("hero-orig").textContent = cfg.isEarlyBird ? money(cfg.originalPrice) : "";
     $("hero-note").textContent = cfg.isEarlyBird && cfg.earlyBirdEnd ? endText().replace(" 前報名適用", "（" + weekday(cfg.earlyBirdEnd) + "）前報名適用") + "，" + endText2() : "";
-    if (cfg.place) $("hero-place").textContent = cfg.place;
+    // 「上課地點」可寫成「名稱（地址）」：首屏名稱大字、地址小字
+    var re = /^(.*?)\s*[（(](.+)[）)]$/, pm = re.exec(cfg.place || ""), dm = re.exec(DEFAULT_CONFIG.place);
+    $("hero-place").textContent = pm ? pm[1] : cfg.place;
+    var addr = pm ? pm[2] : dm && dm[1] === cfg.place ? dm[2] : "";
+    $("hero-addr").hidden = !addr;
+    if (addr) {
+      $("hero-addr").textContent = addr;
+      $("hero-addr").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+    }
     if (cfg.capacity) $("hero-cap").textContent = full ? "已額滿，可登記候補" : "寒假限定，限額 " + cfg.capacity + " 位";
     form.hidden = !cfg.open;
     $("payment").hidden = full;

@@ -48,6 +48,7 @@ h2 { font: 900 clamp(1.8rem, 5.4vw, 3rem)/1.25 var(--sans); transform: skewX(-8d
 .hero-facts div { display: grid; grid-template-columns: 3em 1fr; gap: 10px; }
 .hero-facts dt { color: var(--purple); font-weight: 900; }
 .hero-facts dd { font-weight: 700; }
+.hero-facts .addr { display: block; font-size: .8125rem; font-weight: 500; color: var(--muted); text-underline-offset: 2px; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
 .hero-copy .slab-btn { margin-left: 8px; }
 .cta-note { margin-top: 10px; font-size: .9375rem; font-weight: 700; color: var(--purple); }

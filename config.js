@@ -15,7 +15,7 @@ var DEFAULT_CONFIG = {
   capacity: 0,
   remaining: null,
   time: "",
-  place: "MIXCIN 雙星館",
+  place: "MIXCIN 雙星館（台北市中正區忠孝西路一段21號2樓）",
   bank: null,
   terms: [
     "1/11（一）前取消：全額退費。",

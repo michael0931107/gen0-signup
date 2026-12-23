@@ -16,7 +16,16 @@ var COURSE_START = '2027-01-25';
 var COURSE_NAME = '零代偶像 GEN:0 偶像單曲出道計畫';
 var COURSE_DATES = '2027/1/25（一）至 1/30（六）';
 
-var STATUS = { PENDING: '待查帳', PAID: '已確認', WAIT: '候補', CANCEL: '取消' };
+var STATUS = { UNPAID: '待匯款', PENDING: '待查帳', PAID: '已確認', WAIT: '候補', CANCEL: '取消' };
+var HOLD_DAYS = 3;          // 先填表保留名額的天數
+var DEFAULT_PLACE = 'MIXCIN 雙星館';
+// 「設定」的報名須知留空時使用
+var DEFAULT_TERMS = [
+  '送出報名即保留名額 ' + HOLD_DAYS + ' 天，請於期限內完成匯款；逾期未匯款將釋出名額。',
+  '1/11（一）前取消：全額退費。',
+  '1/12（二）至 1/18（一）取消：退還 50% 費用。',
+  '1/19（二）起取消：恕不退費。'
+];
 
 var HEADERS = [
   '報名編號', '報名時間', '狀態', '姓名', '藝名', '生日', '開課時年齡', '手機', 'Email', 'LINE ID', 'IG',
@@ -72,7 +81,7 @@ function setup() {
     data.getRange(2, HEADERS.indexOf('應繳金額') + 1, rows, 1).setNumberFormat('#,##0');
     data.getRange(2, HEADERS.indexOf('狀態') + 1, rows, 1).setDataValidation(
       SpreadsheetApp.newDataValidation()
-        .requireValueInList([STATUS.PENDING, STATUS.PAID, STATUS.WAIT, STATUS.CANCEL], true).build());
+        .requireValueInList(statusList_(), true).build());
   }
 
   var set = ss.getSheetByName(SHEET_SETTINGS) || ss.insertSheet(SHEET_SETTINGS);
@@ -177,7 +186,7 @@ function register_(body) {
   var d = clean_(body);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  var c, id, status;
+  var c, id, status, payBy;
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_DATA);
     var head = headerMap_(sheet);
@@ -199,7 +208,7 @@ function register_(body) {
       return { success: false, code: 'PRICE_CHANGED', config: c,
         error: '費用已更新為 NT$ ' + money_(c.price) + '（' + c.plan + '），請確認後再送出。' };
     }
-    var problem = validate_(d, !!c.bank && !full);
+    var problem = validate_(d);
     if (problem) return { success: false, error: problem, config: c };
 
     var duplicate = rows.some(function (r) {
@@ -213,7 +222,9 @@ function register_(body) {
       return n ? Math.max(m, Number(n[1])) : m;
     }, 0);
     id = 'GEN0-' + ('00' + (max + 1)).slice(-Math.max(3, String(max + 1).length));
-    status = full ? STATUS.WAIT : STATUS.PENDING;
+    status = full ? STATUS.WAIT : d.remitLast5 ? STATUS.PENDING : STATUS.UNPAID;
+    payBy = status === STATUS.UNPAID ? payBy_() : '';
+    ensureStatusRule_(sheet, head);
 
     var record = {
       '報名編號': id, '報名時間': new Date(), '狀態': status, '姓名': d.name, '藝名': d.stageName,
@@ -222,7 +233,8 @@ function register_(body) {
       '適用方案': c.plan, '應繳金額': c.price, '匯款末五碼': d.remitLast5,
       '家長姓名': d.guardianName, '與學員關係': d.guardianRelation, '家長手機': d.guardianPhone,
       '得知管道': d.source, '提交碼': d.submissionId,
-      '備註': full && d.remitLast5 ? '送出時剛好額滿，但已填匯款末五碼，請主動聯繫' : ''
+      '備註': full && d.remitLast5 ? '送出時剛好額滿，但已填匯款末五碼，請主動聯繫'
+        : payBy ? '保留名額至 ' + payBy + '，逾期未匯款可釋出' : ''
     };
     var out = [];
     for (var h in head) out[head[h]] = safe_(h in record ? record[h] : '');
@@ -233,9 +245,9 @@ function register_(body) {
   }
 
   // 寄信失敗不影響報名結果
-  try { mailApplicant_(d, c, id, status); } catch (err) { console.error('學員信件失敗', err); }
+  try { mailApplicant_(d, c, id, status, payBy); } catch (err) { console.error('學員信件失敗', err); }
   try { mailStaff_(d, c, id, status); } catch (err2) { console.error('通知信件失敗', err2); }
-  return { success: true, id: id, status: status, price: c.price };
+  return { success: true, id: id, status: status, price: c.price, payBy: payBy };
 }
 
 function clean_(b) {
@@ -250,7 +262,7 @@ function clean_(b) {
   };
 }
 
-function validate_(d, needRemit) {
+function validate_(d) {
   if (!d.name) return '請填寫姓名。';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.birthday) || isNaN(new Date(d.birthday).getTime())) return '請填寫正確的生日。';
   var age = ageAtStart_(d.birthday);
@@ -261,7 +273,7 @@ function validate_(d, needRemit) {
   if (age < 18 && (!d.guardianName || !d.guardianRelation || !/^09\d{8}$/.test(d.guardianPhone))) {
     return '未滿 18 歲請填寫家長姓名、關係與手機。';
   }
-  if (needRemit && !/^\d{5}$/.test(d.remitLast5)) return '匯款末五碼請填 5 位數字。';
+  if (d.remitLast5 && !/^\d{5}$/.test(d.remitLast5)) return '匯款末五碼請填 5 位數字，還沒匯款可以先空著。';
   if (!d.agree) return '請勾選同意事項。';
   return '';
 }
@@ -286,7 +298,8 @@ function getConfig_(rows, head) {
         ? sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues() : [];
     }
     var taken = rows.filter(function (r) {
-      return r[head['狀態']] === STATUS.PENDING || r[head['狀態']] === STATUS.PAID;
+      var st = r[head['狀態']];
+      return st === STATUS.UNPAID || st === STATUS.PENDING || st === STATUS.PAID;
     }).length;
     remaining = Math.max(0, capacity - taken);
   }
@@ -296,9 +309,9 @@ function getConfig_(rows, head) {
     originalPrice: original, earlyPrice: early, isEarlyBird: isEarly, earlyBirdEnd: end,
     price: isEarly ? early : original, plan: isEarly ? '早鳥價' : '原價',
     capacity: capacity, remaining: remaining,
-    time: s['每日上課時間'] || '', place: s['上課地點'] || '',
+    time: s['每日上課時間'] || '', place: s['上課地點'] || DEFAULT_PLACE, holdDays: HOLD_DAYS,
     bank: hasBank ? { name: s['銀行'], holder: s['戶名'], account: s['帳號'] } : null,
-    terms: (s['報名須知'] || '').split('\n').map(function (x) { return x.trim(); }).filter(String),
+    terms: s['報名須知'] ? s['報名須知'].split('\n').map(function (x) { return x.trim(); }).filter(String) : DEFAULT_TERMS,
     line: /^https:\/\//.test(s['官方 LINE'] || '') ? s['官方 LINE'] : ''
   };
 }
@@ -326,20 +339,26 @@ function parseDate_(text) {
 
 /* ---------- 信件 ---------- */
 
-function mailApplicant_(d, c, id, status) {
-  var waiting = status === STATUS.WAIT;
-  var next = waiting ? '目前名額已滿，我們先為你登記候補。有名額釋出時會主動與你聯繫，請先不要匯款。'
-    : c.bank ? '我們會核對你的匯款末五碼，確認後再寄出報名成功信。'
-      : '工作人員會與你聯繫繳費方式，完成繳費後再寄出報名成功信。';
-  sendMail_(d.email, (waiting ? '已登記候補｜' : '已收到報名｜') + COURSE_NAME, [
-    d.name + ' 你好，',
-    (waiting ? '' : '我們已收到你的報名資料。') + next,
-    infoTable_([
-      ['報名編號', id], ['課程日期', COURSE_DATES], ['上課時間', c.time], ['上課地點', c.place],
-      ['費用', waiting ? '' : 'NT$ ' + money_(c.price) + '（' + c.plan + '）'],
-      ['匯款末五碼', waiting ? '' : d.remitLast5]
-    ])
-  ], c.line);
+function mailApplicant_(d, c, id, status, payBy) {
+  var waiting = status === STATUS.WAIT, unpaid = status === STATUS.UNPAID;
+  var parts = [d.name + ' 你好，'];
+  if (waiting) {
+    parts.push('目前名額已滿，我們先為你登記候補。有名額釋出時會主動與你聯繫，請先不要匯款。');
+  } else if (unpaid) {
+    parts.push('已為你保留名額至 ' + payBy + '。請在期限內完成匯款，匯款後到官方 LINE 回報「報名編號」與「匯款帳號末五碼」，查帳後會寄出報名成功信。');
+  } else {
+    parts.push('我們已收到你的報名資料，會核對你的匯款末五碼，確認後再寄出報名成功信。');
+  }
+  parts.push(infoTable_([
+    ['報名編號', id], ['課程日期', COURSE_DATES], ['上課時間', c.time], ['上課地點', c.place],
+    ['費用', waiting ? '' : 'NT$ ' + money_(c.price) + '（' + c.plan + '）'],
+    ['匯款期限', unpaid ? payBy : ''],
+    ['銀行', unpaid && c.bank ? c.bank.name : ''], ['戶名', unpaid && c.bank ? c.bank.holder : ''],
+    ['帳號', unpaid && c.bank ? c.bank.account : ''],
+    ['匯款末五碼', waiting || unpaid ? '' : d.remitLast5]
+  ]));
+  if (!waiting && c.terms.length) parts.push('報名須知：' + c.terms.join(' '));
+  sendMail_(d.email, (waiting ? '已登記候補｜' : unpaid ? '已保留名額｜' : '已收到報名｜') + COURSE_NAME, parts, c.line);
 }
 
 function mailStaff_(d, c, id, status) {
@@ -377,6 +396,23 @@ function infoTable_(pairs) {
 }
 
 /* ---------- 小工具 ---------- */
+
+function statusList_() {
+  return [STATUS.UNPAID, STATUS.PENDING, STATUS.PAID, STATUS.WAIT, STATUS.CANCEL];
+}
+/** 舊版工作表的狀態下拉選單沒有「待匯款」，第一次用到時補上 */
+function ensureStatusRule_(sheet, head) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('statusRuleV2')) return;
+  sheet.getRange(2, head['狀態'] + 1, sheet.getMaxRows() - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(statusList_(), true).build());
+  props.setProperty('statusRuleV2', '1');
+}
+/** 今天起算 HOLD_DAYS 天，例：12/27（日） */
+function payBy_() {
+  var t = new Date(Date.now() + HOLD_DAYS * 86400000);
+  return Utilities.formatDate(t, TZ, 'M/d') + '（' + '日一二三四五六'.charAt(Number(Utilities.formatDate(t, TZ, 'u')) % 7) + '）';
+}
 
 function headerMap_(sheet) {
   var map = {};

@@ -28,9 +28,25 @@
     if (small) t.append(el("small", small));
     return t;
   }
+  function weekday(iso) {
+    var p = iso.split("-").map(Number);
+    return "日一二三四五六".charAt(new Date(p[0], p[1] - 1, p[2]).getDay());
+  }
+  function endText2() { return "之後恢復原價 " + money(cfg.originalPrice); }
   function fact(list, k, v) { if (v) list.push(el("dt", k), el("dd", v)); }
 
+  // 新版後端會回傳 holdDays（先填表保留名額）；舊版後端仍是先匯款再填表
+  function hold() { return Number(cfg.holdDays) || 0; }
+  function normalize() {
+    if (!cfg.place) cfg.place = DEFAULT_CONFIG.place;
+    if (!cfg.terms || !cfg.terms.length) {
+      cfg.terms = (hold() ? ["送出報名即保留名額 " + hold() + " 天，請於期限內完成匯款；逾期未匯款將釋出名額。"] : [])
+        .concat(DEFAULT_CONFIG.terms);
+    }
+  }
+
   function render() {
+    normalize();
     var full = isFull();
     $("tickets").className = "tickets" + (cfg.isEarlyBird ? " two" : "");
     put($("tickets"), cfg.isEarlyBird
@@ -47,8 +63,18 @@
 
     $("apply-lead").textContent = !cfg.open ? "目前未開放報名，開放時間請留意官方 LINE。"
       : full ? "名額已滿。留下資料登記候補，有名額會主動聯繫你，現在不需要匯款。"
-        : cfg.bank ? "先完成匯款再填表，查帳後會寄出報名成功信。"
-          : "送出後，工作人員會與你聯繫繳費方式。";
+        : hold() ? "先填表保留名額，" + hold() + " 天內完成匯款即可，查帳後會寄出報名成功信。"
+          : cfg.bank ? "先完成匯款再填表，查帳後會寄出報名成功信。"
+            : "送出後，工作人員會與你聯繫繳費方式。";
+    var note = document.querySelector(".cta-note");
+    note.hidden = !hold();
+    note.textContent = "先填表保留名額，" + hold() + " 天內匯款即可";
+
+    $("hero-plan").textContent = cfg.isEarlyBird ? "早鳥價" : "報名費用";
+    $("hero-price").textContent = money(cfg.price);
+    $("hero-orig").textContent = cfg.isEarlyBird ? money(cfg.originalPrice) : "";
+    $("hero-note").textContent = cfg.isEarlyBird && cfg.earlyBirdEnd ? endText().replace(" 前報名適用", "（" + weekday(cfg.earlyBirdEnd) + "）前報名適用") + "，" + endText2() : "";
+    if (cfg.place) $("hero-place").textContent = cfg.place;
     form.hidden = !cfg.open;
     $("payment").hidden = full;
     $("plan").textContent = cfg.plan;
@@ -66,15 +92,13 @@
       "我同意 MIXCIN 為報名審核、課程聯繫與行政作業使用以上個人資料。未滿 18 歲者，已取得家長或監護人同意報名。";
     $("submit").firstElementChild.textContent = full ? "登記候補" : "送出報名";
     $("bar-price").textContent = full ? "已額滿，可候補" : cfg.plan + " " + money(cfg.price);
-    if (cfg.line) $("line").href = cfg.line;
+    if (cfg.line) {
+      $("line").href = cfg.line;
+      document.querySelectorAll(".js-line").forEach(function (a) { a.href = cfg.line; });
+    }
   }
 
-  function renderBank(full) {
-    var box = $("bank"), kept = f.remitLast5 ? f.remitLast5.value : "";
-    if (!cfg.bank || full) {
-      put(box, [el("p", "送出報名後，工作人員會透過 LINE 或 Email 提供繳費方式。", "note")]);
-      return;
-    }
+  function accountBox() {
     var dl = el("dl", null, "account");
     var copy = el("button", "複製");
     copy.type = "button";
@@ -85,10 +109,24 @@
     var acc = el("dd", cfg.bank.account);
     acc.append(copy);
     dl.append(el("dt", "銀行"), el("dd", cfg.bank.name), el("dt", "戶名"), el("dd", cfg.bank.holder), el("dt", "帳號"), acc);
+    return dl;
+  }
+
+  function renderBank(full) {
+    var box = $("bank"), kept = f.remitLast5 ? f.remitLast5.value : "";
+    if (!cfg.bank || full) {
+      put(box, [el("p", full ? "目前額滿，登記候補不需要匯款。" : hold() ? "送出報名後會為你保留名額 " + hold() + " 天，工作人員會提供繳費方式。"
+        : "送出報名後，工作人員會透過 LINE 或 Email 提供繳費方式。", "note")]);
+      return;
+    }
     var label = el("label", null, "f"), input = el("input");
-    input.name = "remitLast5"; input.inputMode = "numeric"; input.maxLength = 5; input.required = true; input.value = kept;
-    label.append(el("span", "匯款帳號末五碼"), input, el("small", "你轉出帳號的最後 5 位數字"));
-    put(box, [dl, label]);
+    input.name = "remitLast5"; input.inputMode = "numeric"; input.maxLength = 5; input.value = kept;
+    var span = el("span", "匯款帳號末五碼 ");
+    if (hold()) span.append(el("i", "已匯款再填，還沒匯款可以先空著"));
+    input.required = !hold();
+    label.append(span, input, el("small", "你轉出帳號的最後 5 位數字"));
+    var lead = hold() ? [el("p", "送出報名後會為你保留名額 " + hold() + " 天，期限內完成匯款即可。", "note")] : [];
+    put(box, lead.concat([accountBox(), label]));
   }
 
   /* ---------- 表單 ---------- */
@@ -124,7 +162,8 @@
       guardianName: !minor || f.guardianName.value.trim() ? "" : "請填寫家長姓名",
       guardianRelation: !minor || f.guardianRelation.value ? "" : "請選擇關係",
       guardianPhone: !minor || /^09\d{8}$/.test(digits(f.guardianPhone.value)) ? "" : "請填 09 開頭的 10 位數字",
-      remitLast5: !f.remitLast5 || /^\d{5}$/.test(f.remitLast5.value.trim()) ? "" : "請填 5 位數字",
+      remitLast5: !f.remitLast5 || (hold() && !f.remitLast5.value.trim()) || /^\d{5}$/.test(f.remitLast5.value.trim()) ? ""
+        : hold() ? "請填 5 位數字，還沒匯款可以先空著" : "請填 5 位數字",
       agree: f.agree.checked ? "" : "請勾選同意後再送出"
     };
     Object.keys(rules).forEach(function (k) {
@@ -173,18 +212,23 @@
   });
 
   function finish(res) {
-    var waiting = res.status === "候補", nodes = [
-      el("h3", waiting ? "已為你登記候補" : "已收到你的報名"),
-      el("p", res.id, "id"),
-      el("p", waiting ? "有名額釋出時，工作人員會主動與你聯繫。請先不要匯款；如果已經匯款，請聯絡官方 LINE。"
-        : cfg.bank ? "我們會核對你的匯款末五碼，確認後寄出報名成功信。"
-          : "工作人員會與你聯繫繳費方式，完成繳費後會寄出報名成功信。"),
-      el("p", "確認信會寄到 " + f.email.value.trim() + "，沒看到的話請檢查垃圾郵件。")
+    var waiting = res.status === "候補", unpaid = res.status === "待匯款", nodes = [
+      el("h3", waiting ? "已為你登記候補" : unpaid ? "已為你保留名額" : "已收到你的報名"),
+      el("p", res.id, "id")
     ];
+    if (waiting) {
+      nodes.push(el("p", "有名額釋出時，工作人員會主動與你聯繫。請先不要匯款；如果已經匯款，請聯絡官方 LINE。"));
+    } else if (unpaid) {
+      nodes.push(el("p", "請在 " + res.payBy + "前匯款 " + money(res.price || cfg.price) + "，匯款後到官方 LINE 回報報名編號與匯款帳號末五碼，查帳後會寄出報名成功信。"));
+      if (cfg.bank) nodes.push(accountBox());
+    } else {
+      nodes.push(el("p", "我們會核對你的匯款末五碼，確認後寄出報名成功信。"));
+    }
+    nodes.push(el("p", "確認信會寄到 " + f.email.value.trim() + "，沒看到的話請檢查垃圾郵件。"));
     if (cfg.line) {
-      var a = el("a", null, "slab-btn");
+      var a = el("a", null, "line-btn");
       a.href = cfg.line; a.target = "_blank"; a.rel = "noopener";
-      a.append(el("span", "加入官方 LINE"));
+      a.textContent = unpaid ? "匯款後到 LINE 回報" : "加入官方 LINE";
       nodes.push(a);
     }
     put($("done"), nodes);

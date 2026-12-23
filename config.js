@@ -15,8 +15,12 @@ var DEFAULT_CONFIG = {
   capacity: 0,
   remaining: null,
   time: "",
-  place: "",
+  place: "MIXCIN 雙星館",
   bank: null,
-  terms: [],
+  terms: [
+    "1/11（一）前取消：全額退費。",
+    "1/12（二）至 1/18（一）取消：退還 50% 費用。",
+    "1/19（二）起取消：恕不退費。"
+  ],
   line: "https://line.me/R/ti/p/@236umdje"
 };

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -23,8 +23,21 @@
     <p class="brand"><b>MIXCIN</b> Dance Academy</p>
     <h1><img src="assets/logo.png" width="763" height="405" alt="零代偶像 GEN:0，我的第一個偶像身份"></h1>
     <p class="promise">六天完整打造<br>你的第一首出道單曲</p>
-    <p class="when"><strong>1/25（一）– 1/30（六）</strong><span>寒假限定，名額限量</span></p>
-    <a class="slab-btn" href="#apply"><span>立即加入計畫</span></a>
+    <div class="offer">
+      <p class="offer-price"><span class="offer-tag" id="hero-plan">早鳥價</span><strong id="hero-price">NT$ 23,000</strong><s id="hero-orig">NT$ 25,000</s></p>
+      <p class="offer-note" id="hero-note">1/5（二）前報名適用</p>
+    </div>
+    <dl class="hero-facts">
+      <div><dt>日期</dt><dd>1/25（一）– 1/30（六），共六天</dd></div>
+      <div><dt>地點</dt><dd id="hero-place">MIXCIN 雙星館</dd></div>
+      <div><dt>資格</dt><dd>不限年齡，沒有經驗也可以</dd></div>
+      <div><dt>名額</dt><dd>寒假限定，名額限量</dd></div>
+    </dl>
+    <div class="cta">
+      <a class="slab-btn" href="#apply"><span>立即加入計畫</span></a>
+      <a class="line-btn js-line" href="https://line.me/R/ti/p/@236umdje" target="_blank" rel="noopener">LINE 諮詢</a>
+    </div>
+    <p class="cta-note" hidden></p>
   </div>
   <div class="hero-stage">
     <div class="stage-frame">
@@ -77,6 +90,7 @@
     <div class="wrap narrow">
       <h2 id="apply-h">加入計畫</h2>
       <p class="lead" id="apply-lead"></p>
+      <p class="ask">報名前有問題？<a class="line-btn small js-line" href="https://line.me/R/ti/p/@236umdje" target="_blank" rel="noopener">LINE 諮詢</a></p>
 
       <form id="form" novalidate>
         <fieldset>
@@ -143,10 +157,10 @@
   </div>
 </footer>
 
-<div class="bar" id="bar" hidden><p id="bar-price"></p><a href="#apply">立即加入計畫</a></div>
+<div class="bar" id="bar" hidden><p id="bar-price"></p><a class="bar-line js-line" href="https://line.me/R/ti/p/@236umdje" target="_blank" rel="noopener">LINE</a><a class="bar-go" href="#apply">立即加入計畫</a></div>
 
 <script src="config.js"></script>
 <script src="schedule.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

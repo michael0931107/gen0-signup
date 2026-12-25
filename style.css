@@ -106,11 +106,16 @@ section > .wrap > h2:not(.banner) span { display: block; margin-top: 6px; font: 
 .stage-cap { width: max-content; max-width: 92%; margin: -22px auto 0; position: relative; padding: 9px 30px; border-radius: 999px; background: linear-gradient(180deg, #fff7fb, #f0d2e0); color: var(--ink); font: 900 1.125rem/1.4 var(--serif); letter-spacing: .12em; box-shadow: 0 0 0 1px #fff inset, 0 8px 20px rgba(90, 15, 49, .2); }
 @media (max-width: 520px) { .seal { width: 88px; height: 88px; top: -28px; right: -4px; } .seal b { font-size: .9375rem; } }
 @media (min-width: 960px) {
-  .hero { padding: 26px 0 84px; }
-  .hero-grid { grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; padding-top: 18px; }
-  .t-zh { font-size: 5.2rem; }
-  .offer { margin-top: 20px; }
-  .hero-facts { margin: 14px 0 22px; }
+  .hero { padding: 18px 0 72px; }
+  .hero-grid { grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; padding-top: 6px; }
+  .t-zh { font-size: 4.4rem; }
+  .t-en { font-size: 2.3rem; margin-top: 0; }
+  .identity { margin-top: 12px; padding: 6px 26px; font-size: 1rem; }
+  .program { margin-top: 10px; font-size: 1.25rem; }
+  .offer { margin-top: 14px; }
+  .offer-price strong { font-size: 2.6rem; }
+  .hero-facts { margin: 10px 0 16px; padding: 8px 16px; gap: 0; }
+  .hero-facts dd, .hero-facts dt { line-height: 1.6; }
 }
 
 /* ---------- 深酒紅區塊共同背景 ---------- */
